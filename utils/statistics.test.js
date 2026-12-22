@@ -1,0 +1,5 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const {weighted,calculate}=require('./statistics')
+test('Взвешенная оценка',()=>{assert.equal(weighted([{average:4,weight:2},{average:2,weight:1}]),66.67);assert.equal(weighted([]),null);assert.equal(weighted([{average:5,weight:3}]),100)})
+test('Нет ответов',()=>{const result=calculate({prepare:()=>({all:()=>[]})},1);assert.equal(result.quality,null);assert.equal(result.count,0)})

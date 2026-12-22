@@ -76,7 +76,7 @@ module.exports = function seed(db) {
       const date = new Date(
         Date.UTC(
           new Date().getUTCFullYear(),
-          new Date().getUTCMonth() - 5 + m,
+          new Date().getUTCMonth() - 6 + m,
           8,
         ),
       )
@@ -85,12 +85,7 @@ module.exports = function seed(db) {
         .prepare(
           'INSERT INTO surveys(institution_id,title,is_published,created_at) VALUES(?,?,?,?)',
         )
-        .run(
-          id,
-          'Обслуживание · ' + month,
-          +(m === 5),
-          month + '-01',
-        ).lastInsertRowid
+        .run(id, 'Обслуживание · ' + month, 0, month + '-01').lastInsertRowid
       const ids = criteria.map(
         (n) =>
           db
@@ -118,7 +113,7 @@ module.exports = function seed(db) {
             Math.min(
               5,
               base +
-                ((v * 3 + j * 2 + m + p) % 3) -
+                ((v + j * 2 + m + p) % 3) -
                 1 -
                 (j === 1 ? 1 : 0) +
                 (j === 3 ? 1 : 0),
@@ -130,11 +125,20 @@ module.exports = function seed(db) {
         })
       }
     }
+    const open = db
+      .prepare(
+        'INSERT INTO surveys(institution_id,title,is_published) VALUES(?,?,1)',
+      )
+      .run(id, 'Текущий опрос качества').lastInsertRowid
+    for (const name of criteria)
+      db.prepare(
+        'INSERT INTO survey_criteria(survey_id,name,weight) VALUES(?,?,1)',
+      ).run(open, name)
     for (const offset of [2, 0]) {
       const endDate = new Date(
         Date.UTC(
           new Date().getUTCFullYear(),
-          new Date().getUTCMonth() - offset + 1,
+          new Date().getUTCMonth() - offset,
           0,
         ),
       )

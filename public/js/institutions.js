@@ -54,6 +54,7 @@ async function start() {
 }
 async function fillSurvey(id, p) {
   const s = await api('surveys/' + id)
+  p.querySelector('form')?.remove()
   const form = el(p, 'form')
   el(form, 'h3', s.title)
   for (const c of s.criteria) {

@@ -3,12 +3,23 @@ async function start() {
     u = await user,
     f = $('#filters')
   for (const i of places) f.elements.id.add(new Option(i.name, i.id))
+  const other = formField(f, 'compare', 'Сравнить с', '', 'select', false)
+  other.add(new Option('Без второго учреждения', ''))
+  for (const i of places) other.add(new Option(i.name, i.id))
   const compare = el($('#analytics'), 'section')
   el(compare, 'h2', 'Сравнение учреждений')
   const details = el($('#analytics'), 'div')
   async function render() {
     const query = new URLSearchParams(data(f))
-    const list = await api('analytics?' + query)
+    const selected = query.get('id'),
+      second = query.get('compare')
+    if (selected && second) query.delete('id')
+    query.delete('compare')
+    const all = await api('analytics?' + query)
+    const list =
+      selected && second
+        ? all.filter((i) => [selected, second].includes(String(i.id)))
+        : all
     compare.replaceChildren()
     el(compare, 'h2', 'Сравнение учреждений')
     const compatible = list.filter((i) => i.stats.count)
@@ -55,7 +66,7 @@ async function start() {
         5,
       )
     }
-    if (u && u.role !== 'visitor')
+    if (u && u.role !== 'visitor' && !(selected && second))
       link(compare, 'Скачать CSV', '/api/analytics/csv?' + query, 'button')
     details.replaceChildren()
     for (const i of list) {

@@ -27,7 +27,7 @@ function calculate(
       .map(([, v]) => ({
         name: v[0].name,
         weight: v[0].weight,
-        average: round(v.reduce((s, r) => s + r.score, 0) / v.length),
+        average: v.reduce((s, r) => s + r.score, 0) / v.length,
         count: v.length,
       }))
       .sort((a, b) => a.name.localeCompare(b.name, 'ru') || a.weight - b.weight)
@@ -88,6 +88,14 @@ function calculate(
     )
       result.change = round(result.quality - prior.quality)
   }
+  result.criteria = result.criteria.map((c) => ({
+    ...c,
+    average: round(c.average),
+  }))
+  if (result.best)
+    result.best = { ...result.best, average: round(result.best.average) }
+  if (result.worst)
+    result.worst = { ...result.worst, average: round(result.worst.average) }
   return result
 }
 module.exports = { weighted, calculate }
