@@ -7,9 +7,11 @@ app.use('/api',(req,res,next)=>{
  if(req.method!=='GET'&&!req.is('application/json'))return res.status(400).json({error:'Ожидается JSON'})
  next()
 })
+app.use('/api',require('./routes/auth'))
 app.use(express.static(__dirname+'/public'))
 app.use((err,req,res,next)=>{
  if(!err.status)console.error(err.message)
  res.status(err.status||500).json({error:err.status?err.message:'Ошибка сервера'})
 })
 app.listen(process.env.PORT||3002,'localhost',()=>console.log('MedQuality запущен'))
+
