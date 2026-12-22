@@ -7,3 +7,4 @@ function transaction(action){
  catch(error){db.exec('ROLLBACK');throw error}
 }
 module.exports={db,transaction}
+transaction(()=>require('./seed')(db))
